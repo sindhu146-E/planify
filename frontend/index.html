@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planify – Personal Event Organizer</title>
+  <script>
+    try {
+      var t = localStorage.getItem("planify_theme_resolved");
+      if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <header class="landing-nav">
+    <div class="container landing-nav-inner">
+      <a href="/index.html" class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span>Planify</span>
+      </a>
+
+      <nav class="landing-links" aria-label="Primary Navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#preview">Preview</a>
+      </nav>
+
+      <div class="landing-actions">
+        <a href="/login.html" class="btn btn-ghost">Login</a>
+        <a href="/register.html" class="btn btn-primary">Sign Up</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-pill">Personal Event Management Platform</span>
+          <p class="hero-tagline">Plan Your Days. Manage Your Moments.</p>
+          <h1 class="hero-title">Organize every meeting, deadline, and milestone in <span>one calm space</span>.</h1>
+          <p class="hero-desc">
+            Planify helps you keep track of daily appointments, study deadlines, birthdays, and work events with smart reminders, monthly calendar views, and instant search.
+          </p>
+          <div class="hero-cta">
+            <a href="/register.html" class="btn btn-primary btn-lg">Get Started Free</a>
+            <a href="/login.html" class="btn btn-secondary btn-lg">Sign In</a>
+          </div>
+          <div class="hero-highlights">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Smart reminders &amp; countdowns
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Interactive monthly calendar
+            </span>
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Private &amp; secure accounts
+            </span>
+          </div>
+        </div>
+
+        <div class="preview-window" aria-label="Planify preview card">
+          <div class="preview-topbar">
+            <div class="preview-dots"><span></span><span></span><span></span></div>
+            <span class="preview-event-meta">Planify Workspace</span>
+          </div>
+          <div class="preview-content">
+            <div class="preview-stats">
+              <div class="preview-stat">
+                <div class="preview-stat-label">Total Events</div>
+                <div class="preview-stat-val">24</div>
+              </div>
+              <div class="preview-stat">
+                <div class="preview-stat-label">Upcoming</div>
+                <div class="preview-stat-val">9</div>
+              </div>
+              <div class="preview-stat">
+                <div class="preview-stat-label">Completed</div>
+                <div class="preview-stat-val">15</div>
+              </div>
+            </div>
+            <div class="preview-event-row">
+              <div>
+                <div class="preview-event-title">Product Design Review</div>
+                <div class="preview-event-meta">Today &middot; 10:30 AM &middot; Studio B</div>
+              </div>
+              <span class="badge badge-work">Work</span>
+            </div>
+            <div class="preview-event-row">
+              <div>
+                <div class="preview-event-title">Database Systems Assignment</div>
+                <div class="preview-event-meta">Tomorrow &middot; 5:00 PM &middot; Online Portal</div>
+              </div>
+              <span class="badge badge-education">Education</span>
+            </div>
+            <div class="preview-event-row">
+              <div>
+                <div class="preview-event-title">Maya's Birthday Dinner</div>
+                <div class="preview-event-meta">Sat, Dec 21 &middot; 7:30 PM &middot; Riverside Cafe</div>
+              </div>
+              <span class="badge badge-birthday">Birthday</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section section-white">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">Features</div>
+          <h2 class="section-title">Everything you need to stay ahead of your schedule</h2>
+          <p class="section-subtitle">Built for clarity, speed, and everyday reliability across desktop, tablet, and mobile devices.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </div>
+            <h3>Interactive Monthly Calendar</h3>
+            <p>Browse months effortlessly, spot busy days at a glance, and click any date to inspect all scheduled events.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </div>
+            <h3>Live Reminders &amp; Countdowns</h3>
+            <p>See today's agenda and real-time countdowns for important upcoming events right inside your dashboard.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </div>
+            <h3>Instant Search &amp; Filtering</h3>
+            <p>Filter events by category, date, or completion status and sort by upcoming or recently added moments.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            </div>
+            <h3>Full Event Management</h3>
+            <p>Create, edit, complete, and organize events across Personal, Education, Work, Birthday, and Other categories.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <h3>Secure Private Accounts</h3>
+            <p>Protected with hashed passwords, session-based authentication, CSRF safeguards, and strict data isolation.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+            </div>
+            <h3>Responsive Everywhere</h3>
+            <p>Designed to adapt cleanly from wide desktop monitors to tablets and mobile phones with touch-friendly navigation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-eyebrow">How It Works</div>
+          <h2 class="section-title">Start organizing in three simple steps</h2>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Create Your Account</h3>
+            <p>Sign up in seconds with your name and email to unlock your personal, private event workspace.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Add &amp; Categorize Events</h3>
+            <p>Schedule meetings, study deadlines, birthdays, and personal tasks with time, date, and location details.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>Track on Dashboard &amp; Calendar</h3>
+            <p>Stay on top of today's priorities, view upcoming countdowns, and mark milestones complete as you go.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview" class="section section-white">
+      <div class="container preview-showcase">
+        <div>
+          <div class="section-eyebrow">Dashboard Preview</div>
+          <h2 class="section-title">Clarity at a glance, every morning</h2>
+          <p class="section-subtitle">
+            Your Planify dashboard brings live event totals, today's schedule, upcoming countdown reminders, and recent updates into one focused view.
+          </p>
+          <ul class="checklist">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Real-time database stats for total, upcoming, today's, and completed events
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              One-click Quick Add modal and full event editing
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Visual reminder badges so important deadlines never slip by
+            </li>
+          </ul>
+          <a href="/register.html" class="btn btn-primary btn-lg">Get Started Now</a>
+        </div>
+
+        <div class="preview-window">
+          <div class="preview-topbar">
+            <div class="preview-dots"><span></span><span></span><span></span></div>
+            <span class="preview-event-meta">Today's Reminders &amp; Countdowns</span>
+          </div>
+          <div class="preview-content">
+            <div class="preview-event-row">
+              <div>
+                <div class="preview-event-title">Morning Project Sync</div>
+                <div class="preview-event-meta">09:30 AM &middot; Conference Room A</div>
+              </div>
+              <span class="countdown-pill soon">In 45 min</span>
+            </div>
+            <div class="preview-event-row">
+              <div>
+                <div class="preview-event-title">Dentist Appointment</div>
+                <div class="preview-event-meta">02:15 PM &middot; City Dental Clinic</div>
+              </div>
+              <span class="countdown-pill">In 5h 30m</span>
+            </div>
+            <div class="preview-event-row">
+              <div>
+                <div class="preview-event-title">Submit Semester Paper</div>
+                <div class="preview-event-meta">Dec 20 &middot; 11:59 PM &middot; Canvas</div>
+              </div>
+              <span class="countdown-pill">In 2 days</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span>Planify</span>
+      </div>
+      <p class="footer-copy">&copy; 2026 Planify – Personal Event Organizer. Plan Your Days. Manage Your Moments.</p>
+      <div class="footer-links">
+        <a href="/login.html">Login</a>
+        <a href="/register.html">Sign Up</a>
+        <a href="#features">Features</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

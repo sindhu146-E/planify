@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Planify – Responsive Media Queries
+   Desktop (>= 1025px), Tablet (768px - 1024px), Mobile (<= 767px)
+   ========================================================================== */
+
+/* Tablet: Collapsible sidebar & adapted multi-column grids */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: var(--sidebar-collapsed-width);
+  }
+
+  .sidebar .brand-text,
+  .sidebar .nav-label {
+    display: none;
+  }
+
+  .sidebar .nav-item {
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .main-area {
+    margin-left: var(--sidebar-collapsed-width);
+  }
+
+  /* When expanded explicitly on tablet */
+  .sidebar-expanded .sidebar {
+    width: var(--sidebar-width);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .sidebar-expanded .sidebar .brand-text,
+  .sidebar-expanded .sidebar .nav-label {
+    display: inline;
+  }
+
+  .sidebar-expanded .sidebar .nav-item {
+    justify-content: flex-start;
+    padding: 11px 14px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-grid,
+  .calendar-layout,
+  .profile-grid,
+  .hero-grid,
+  .preview-showcase {
+    grid-template-columns: 1fr;
+  }
+
+  .features-grid,
+  .steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile: Off-canvas navigation drawer, stacked cards, mobile calendar & forms */
+@media (max-width: 767px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .desktop-only {
+    display: none;
+  }
+
+  .landing-links {
+    display: none;
+  }
+
+  .landing-nav-inner {
+    height: 64px;
+  }
+
+  .hero-section {
+    padding: 44px 0 48px;
+  }
+
+  .section {
+    padding: 52px 0;
+  }
+
+  .features-grid,
+  .steps-grid,
+  .stats-grid,
+  .filters-grid,
+  .form-row,
+  .preview-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    width: var(--sidebar-width);
+    transform: translateX(-100%);
+  }
+
+  .sidebar .brand-text,
+  .sidebar .nav-label {
+    display: inline;
+  }
+
+  .sidebar .nav-item {
+    justify-content: flex-start;
+    padding: 11px 14px;
+  }
+
+  .mobile-nav-open .sidebar {
+    transform: translateX(0);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .mobile-nav-open .sidebar-backdrop {
+    display: block;
+  }
+
+  .main-area {
+    margin-left: 0;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .user-pill-name {
+    display: none;
+  }
+
+  .page-content {
+    padding: 18px 16px;
+  }
+
+  .welcome-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .card-header,
+  .card-body,
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 16px;
+  }
+
+  .events-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .calendar-cell {
+    min-height: 74px;
+    padding: 5px;
+  }
+
+  .calendar-event-chip {
+    font-size: 0.65rem;
+    padding: 1px 4px;
+  }
+
+  .notif-dropdown {
+    width: min(320px, calc(100vw - 32px));
+    right: -46px;
+  }
+
+  .auth-card {
+    padding: 26px 20px;
+  }
+
+  .toast-container {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: none;
+  }
+}

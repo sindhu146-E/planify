@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Events – Planify</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <main class="page-content">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+        <div>
+          <h1 style="font-size:1.5rem; font-weight:800;">My Events</h1>
+          <p style="color:var(--text-secondary); font-size:0.94rem;">Search, filter, and manage all your scheduled moments.</p>
+        </div>
+        <button type="button" id="add-event-modal-btn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Add Event
+        </button>
+      </div>
+
+      <section class="card toolbar-card" aria-label="Search and Filter Events">
+        <form id="events-filter-form" class="filters-grid">
+          <div class="filter-field">
+            <label for="filter-search">Search by Title</label>
+            <input class="form-control" type="search" id="filter-search" placeholder="Search title, notes, or location..." />
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-category">Category</label>
+            <select class="form-control" id="filter-category">
+              <option value="all">All Categories</option>
+              <option value="Personal">Personal</option>
+              <option value="Education">Education</option>
+              <option value="Work">Work</option>
+              <option value="Birthday">Birthday</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-date">Date</label>
+            <input class="form-control" type="date" id="filter-date" />
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-status">Status</label>
+            <select class="form-control" id="filter-status">
+              <option value="all">All Statuses</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-sort">Sort By</label>
+            <select class="form-control" id="filter-sort">
+              <option value="upcoming">Upcoming Date</option>
+              <option value="recent">Recently Created</option>
+              <option value="date_desc">Latest Date First</option>
+            </select>
+          </div>
+
+          <div>
+            <button type="button" id="reset-filters-btn" class="btn btn-secondary">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <div id="events-count-label" style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;"></div>
+
+      <section id="events-grid" class="events-grid" aria-live="polite">
+        <p style="color:var(--text-secondary);">Loading events...</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/events.js"></script>
+</body>
+</html>

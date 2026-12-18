@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendar – Planify</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <main class="page-content">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+        <div>
+          <h1 style="font-size:1.5rem; font-weight:800;">Monthly Calendar</h1>
+          <p style="color:var(--text-secondary); font-size:0.94rem;">Click any date to inspect scheduled events or add a new one.</p>
+        </div>
+        <button type="button" id="calendar-add-btn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Add Event
+        </button>
+      </div>
+
+      <section class="calendar-layout">
+        <div class="card" style="overflow:hidden;">
+          <div class="calendar-header-bar">
+            <h2 id="calendar-month-year" class="calendar-month-title">Month Year</h2>
+            <div class="calendar-nav-btns">
+              <button type="button" id="cal-prev-btn" class="btn btn-secondary btn-sm" aria-label="Previous month">&larr; Prev</button>
+              <button type="button" id="cal-today-btn" class="btn btn-soft btn-sm">Today</button>
+              <button type="button" id="cal-next-btn" class="btn btn-secondary btn-sm" aria-label="Next month">Next &rarr;</button>
+            </div>
+          </div>
+
+          <div id="calendar-weekdays" class="calendar-weekdays" aria-hidden="true">
+            <div>Sun</div>
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+          </div>
+
+          <div id="calendar-grid" class="calendar-grid" role="grid" aria-label="Monthly calendar"></div>
+        </div>
+
+        <aside class="card">
+          <div class="card-header">
+            <div>
+              <h3 id="selected-date-heading" class="card-title">Selected Date</h3>
+              <p id="selected-date-sub" class="card-subtitle">Scheduled events</p>
+            </div>
+            <button type="button" id="add-for-date-btn" class="btn btn-soft btn-sm">+ Add</button>
+          </div>
+          <div id="selected-date-events" class="card-body compact-list">
+            <p style="color: var(--text-secondary);">Select a date on the calendar.</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/calendar.js"></script>
+</body>
+</html>

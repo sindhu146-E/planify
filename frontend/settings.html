@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings – Planify</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <main class="page-content">
+      <div style="margin-bottom: 20px;">
+        <h1 style="font-size: 1.5rem; font-weight: 800;">Settings &amp; Preferences</h1>
+        <p style="color: var(--text-secondary); font-size: 0.94rem;">Customize your theme, calendar formatting, reminder timing, and data exports.</p>
+      </div>
+
+      <div id="settings-alert" class="alert" role="alert"></div>
+
+      <form id="settings-form" class="settings-grid" novalidate>
+        <!-- Appearance / Theme -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Appearance</h2>
+              <p class="card-subtitle">Choose how Planify looks across your workspace</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="theme-options" role="radiogroup" aria-label="Theme selection">
+              <label class="theme-option" data-theme-card="light">
+                <input type="radio" name="theme" value="light" />
+                <span>Light Theme</span>
+              </label>
+              <label class="theme-option" data-theme-card="dark">
+                <input type="radio" name="theme" value="dark" />
+                <span>Dark Theme</span>
+              </label>
+              <label class="theme-option" data-theme-card="system">
+                <input type="radio" name="theme" value="system" />
+                <span>Match System</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Calendar & Event Defaults -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Calendar &amp; Scheduling</h2>
+              <p class="card-subtitle">Control time display, first day of the week, and event defaults</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="setting-time-format">Time Format</label>
+                <select class="form-control" id="setting-time-format" name="time_format">
+                  <option value="12h">12-hour (e.g., 2:30 PM)</option>
+                  <option value="24h">24-hour (e.g., 14:30)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setting-week-start">Week Starts On</label>
+                <select class="form-control" id="setting-week-start" name="week_start">
+                  <option value="sunday">Sunday</option>
+                  <option value="monday">Monday</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="setting-default-category">Default Event Category</label>
+              <select class="form-control" id="setting-default-category" name="default_category">
+                <option value="Personal">Personal</option>
+                <option value="Education">Education</option>
+                <option value="Work">Work</option>
+                <option value="Birthday">Birthday</option>
+                <option value="Other">Other</option>
+              </select>
+              <span class="form-hint">Automatically pre-selected whenever you create a new event.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reminders & Notifications -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Reminders &amp; Desktop Alerts</h2>
+              <p class="card-subtitle">Fine-tune when and how Planify gently reminds you</p>
+            </div>
+            <button type="button" id="test-reminder-btn" class="btn btn-soft btn-sm">Test Desktop Alert</button>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label" for="setting-lead-time">Reminder Timing</label>
+              <select class="form-control" id="setting-lead-time" name="reminder_lead_minutes">
+                <option value="0">At the exact event time</option>
+                <option value="5">5 minutes before</option>
+                <option value="10">10 minutes before</option>
+                <option value="15">15 minutes before</option>
+                <option value="30">30 minutes before</option>
+              </select>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Desktop Popup Notifications</div>
+                <div class="setting-desc">Show a persistent Windows/browser popup over other tabs when a plan is due.</div>
+              </div>
+              <label class="switch" aria-label="Toggle desktop popup notifications">
+                <input type="checkbox" id="setting-desktop-alerts" name="desktop_alerts_enabled" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Gentle Reminder Sound</div>
+                <div class="setting-desc">Play a soft two-tone chime when an event reminder pops up.</div>
+              </div>
+              <label class="switch" aria-label="Toggle reminder sound">
+                <input type="checkbox" id="setting-sound-enabled" name="sound_enabled" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+          <button type="button" id="reset-settings-btn" class="btn btn-secondary">Reset to Defaults</button>
+          <button type="submit" id="save-settings-btn" class="btn btn-primary btn-lg">Save Settings</button>
+        </div>
+
+        <!-- Export & Data -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Data &amp; Backup</h2>
+              <p class="card-subtitle">Download a copy of all your scheduled events anytime</p>
+            </div>
+          </div>
+          <div class="card-body" style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="button" id="export-csv-btn" class="btn btn-secondary">Export Events (CSV)</button>
+            <button type="button" id="export-json-btn" class="btn btn-secondary">Export Events (JSON)</button>
+          </div>
+        </section>
+      </form>
+    </main>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+</html>

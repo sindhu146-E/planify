@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Event – Planify</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <main class="page-content">
+      <div style="max-width: 720px; margin: 0 auto;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px;">
+          <div>
+            <h1 id="add-page-title" style="font-size:1.5rem; font-weight:800;">Add New Event</h1>
+            <p style="color:var(--text-secondary); font-size:0.94rem;">Schedule a new appointment, deadline, birthday, or meeting.</p>
+          </div>
+          <a href="/events.html" class="btn btn-secondary btn-sm">Back to My Events</a>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div id="add-event-alert" class="alert" role="alert"></div>
+
+            <form id="standalone-event-form" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="event-title">Event Title <span class="required">*</span></label>
+                <input class="form-control" type="text" id="event-title" name="title" placeholder="e.g., Project Presentation" maxlength="150" required />
+                <span class="field-error" data-error-for="title"></span>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="event-category">Category <span class="required">*</span></label>
+                  <select class="form-control" id="event-category" name="category" required>
+                    <option value="Personal">Personal</option>
+                    <option value="Education">Education</option>
+                    <option value="Work">Work</option>
+                    <option value="Birthday">Birthday</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span class="field-error" data-error-for="category"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="event-location">Location</label>
+                  <input class="form-control" type="text" id="event-location" name="location" placeholder="Office, Zoom link, or Address" maxlength="200" />
+                  <span class="field-error" data-error-for="location"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="event-date">Date <span class="required">*</span></label>
+                  <input class="form-control" type="date" id="event-date" name="event_date" required />
+                  <span class="field-error" data-error-for="event_date"></span>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="event-time">Time <span class="required">*</span></label>
+                  <input class="form-control" type="time" id="event-time" name="event_time" required />
+                  <span class="field-error" data-error-for="event_time"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="event-description">Description</label>
+                <textarea class="form-control" id="event-description" name="description" placeholder="Write helpful notes, attendees, or reminders..." maxlength="2000"></textarea>
+                <span class="field-error" data-error-for="description"></span>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:8px;">
+                <a href="/events.html" class="btn btn-secondary">Cancel</a>
+                <button type="submit" id="standalone-submit-btn" class="btn btn-primary">Save Event</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/events.js"></script>
+</body>
+</html>

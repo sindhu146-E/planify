@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile – Planify</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <main class="page-content">
+      <div style="margin-bottom:20px;">
+        <h1 style="font-size:1.5rem; font-weight:800;">Account Profile</h1>
+        <p style="color:var(--text-secondary); font-size:0.94rem;">Manage your personal details, password, and active session.</p>
+      </div>
+
+      <section class="profile-grid">
+        <aside class="card profile-summary-card">
+          <div id="profile-avatar-lg" class="profile-avatar-lg">U</div>
+          <h2 id="profile-display-name" style="font-size:1.25rem; font-weight:800;">Loading...</h2>
+          <p id="profile-display-email" style="color:var(--text-secondary); font-size:0.9rem; margin-top:4px;"></p>
+          <p id="profile-created-at" style="color:var(--text-muted); font-size:0.8rem; margin-top:6px;"></p>
+
+          <div class="profile-mini-stats">
+            <div class="profile-mini-stat">
+              <strong id="profile-stat-total">0</strong>
+              <span>Total Events</span>
+            </div>
+            <div class="profile-mini-stat">
+              <strong id="profile-stat-completed">0</strong>
+              <span>Completed</span>
+            </div>
+          </div>
+
+          <button type="button" id="profile-logout-btn" class="btn btn-danger" style="width:100%;">Logout</button>
+        </aside>
+
+        <div class="stack-gap">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Personal Information</h3>
+                <p class="card-subtitle">Update the display name shown across Planify</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="profile-name-alert" class="alert" role="alert"></div>
+              <form id="profile-name-form" novalidate>
+                <div class="form-group">
+                  <label class="form-label" for="profile-name-input">Full Name <span class="required">*</span></label>
+                  <input class="form-control" type="text" id="profile-name-input" name="name" maxlength="100" required />
+                  <span class="field-error" data-error-for="name"></span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-email-readonly">Email Address</label>
+                  <input class="form-control" type="email" id="profile-email-readonly" disabled style="background: var(--bg); color: var(--text-secondary);" />
+                  <span class="form-hint">Email address is fixed to your account.</span>
+                </div>
+                <button type="submit" id="save-name-btn" class="btn btn-primary">Save Changes</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Change Password</h3>
+                <p class="card-subtitle">Use a strong password with at least 8 characters and a number</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="profile-password-alert" class="alert" role="alert"></div>
+              <form id="profile-password-form" novalidate>
+                <div class="form-group">
+                  <label class="form-label" for="current-password">Current Password <span class="required">*</span></label>
+                  <input class="form-control" type="password" id="current-password" name="current_password" autocomplete="current-password" required />
+                  <span class="field-error" data-error-for="current_password"></span>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label" for="new-password">New Password <span class="required">*</span></label>
+                    <input class="form-control" type="password" id="new-password" name="new_password" autocomplete="new-password" required />
+                    <span class="field-error" data-error-for="new_password"></span>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="confirm-new-password">Confirm New Password <span class="required">*</span></label>
+                    <input class="form-control" type="password" id="confirm-new-password" name="confirm_new_password" autocomplete="new-password" required />
+                    <span class="field-error" data-error-for="confirm_new_password"></span>
+                  </div>
+                </div>
+                <button type="submit" id="save-password-btn" class="btn btn-primary">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>
