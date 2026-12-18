@@ -1,10 +1,7 @@
-import atexit
 import os
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import psycopg
-from psycopg import Connection
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
 from flask import current_app, g
 
 
@@ -69,65 +66,31 @@ def build_pg_conninfo(database_url: str | None) -> str:
     )
 
 
-def _create_pool(database_url: str | None) -> ConnectionPool:
-    conninfo = build_pg_conninfo(database_url)
-    pool = ConnectionPool(
-        conninfo=conninfo,
-        min_size=0,
-        max_size=10,
-        max_idle=60,
-        check=ConnectionPool.check_connection,
-        kwargs={"row_factory": dict_row},
-        open=True,
-    )
-    atexit.register(pool.close)
-    return pool
-
-
-def _get_or_create_pool() -> ConnectionPool:
-    pool = current_app.extensions.get("pg_pool")
-    if pool is None:
-        pool = _create_pool(current_app.config.get("DATABASE_URL"))
-        current_app.extensions["pg_pool"] = pool
-    return pool
-
-
 def get_db():
     """Return a per-request PostgreSQL connection (or test connection)."""
     if "db" not in g:
         custom_factory = current_app.config.get("TEST_DB_FACTORY")
         if callable(custom_factory):
             g.db = custom_factory()
-            g._db_from_pool = False
         else:
-            pool = _get_or_create_pool()
-            g.db = pool.getconn()
-            g._db_from_pool = True
+            conninfo = build_pg_conninfo(current_app.config.get("DATABASE_URL"))
+            g.db = psycopg.connect(conninfo, row_factory=dict_row)
     return g.db
 
 
 def close_db(exception=None) -> None:
-    """Rollback uncommitted changes if needed and return connection to pool."""
+    """Rollback uncommitted changes if needed and close the per-request connection."""
     db = g.pop("db", None)
-    from_pool = g.pop("_db_from_pool", False)
     if db is None:
         return
 
     try:
-        if hasattr(db, "info") and getattr(db.info, "transaction_status", 0) != 0:
-            db.rollback()
-        elif exception is not None and hasattr(db, "rollback"):
+        if exception is not None and hasattr(db, "rollback"):
             db.rollback()
     except Exception:
         pass
 
-    if from_pool:
-        pool = current_app.extensions.get("pg_pool")
-        if pool is not None:
-            pool.putconn(db)
-        else:
-            db.close()
-    elif hasattr(db, "close"):
+    if hasattr(db, "close"):
         db.close()
 
 
@@ -158,8 +121,3 @@ def init_app(app) -> None:
     skip_startup = os.environ.get("PLANIFY_SKIP_STARTUP_DB", "").lower() in ("1", "true")
     if not skip_startup and not app.config.get("TESTING") and app.config.get("DATABASE_URL"):
         init_db(app.config["DATABASE_URL"])
-        _init_pool_for_app(app)
-
-
-def _init_pool_for_app(app) -> None:
-    app.extensions["pg_pool"] = _create_pool(app.config["DATABASE_URL"])

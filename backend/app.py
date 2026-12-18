@@ -75,6 +75,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 row = cur.fetchone()
             return jsonify({"status": "ok", "database": "connected", "check": row["ok"]}), 200
         except Exception:
+            app.logger.exception("Database health check failed")
             return jsonify({"status": "error", "database": "unavailable"}), 503
 
     @app.get("/")
@@ -112,6 +113,7 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.errorhandler(500)
     def internal_error(err):
+        app.logger.exception("Unhandled server error: %s", err)
         return jsonify({"error": "An unexpected server error occurred."}), 500
 
     return app

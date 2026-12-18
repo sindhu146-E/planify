@@ -236,9 +236,6 @@ def app():
                 "SESSION_COOKIE_SECURE": False,
             }
         )
-        from backend.database import _init_pool_for_app
-
-        _init_pool_for_app(test_app)
         yield test_app
         return
 
