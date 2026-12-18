@@ -1,8 +1,12 @@
-"""Standalone script to initialize the Planify SQLite database."""
+"""Standalone script to verify Neon PostgreSQL connectivity and create tables."""
 from backend.config import Config
-from backend.database import init_db
+from backend.database import init_db, test_connection
 
 
 if __name__ == "__main__":
-    init_db(Config.DATABASE_PATH)
-    print(f"Initialized Planify database at: {Config.DATABASE_PATH}")
+    if not Config.DATABASE_URL:
+        raise SystemExit("Error: DATABASE_URL environment variable is not set.")
+
+    test_connection(Config.DATABASE_URL)
+    init_db(Config.DATABASE_URL)
+    print("Connected to PostgreSQL and ensured Planify tables exist.")

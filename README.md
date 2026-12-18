@@ -2,7 +2,7 @@
 
 > **Plan Your Days. Manage Your Moments.**
 
-Planify is a full-stack personal event management web application built with **HTML5**, **CSS3**, **Vanilla JavaScript (ES6+)**, **Python Flask**, and **SQLite**. It helps users organize daily activities, appointments, birthdays, meetings, and educational deadlines with live reminders, countdowns, search/filtering, and a monthly calendar view.
+Planify is a full-stack personal event management web application built with **HTML5**, **CSS3**, **Vanilla JavaScript (ES6+)**, **Python Flask**, and **PostgreSQL (Neon)**. It helps users organize daily activities, appointments, birthdays, meetings, and educational deadlines with live reminders, countdowns, search/filtering, dark mode settings, and a monthly calendar view.
 
 ---
 
@@ -93,16 +93,16 @@ pip install -r backend/requirements.txt
 ```
 
 ### 4. Configure environment variables
-Copy `.env.example` to `.env` and set a strong `SECRET_KEY`:
+Copy `.env.example` to `.env` and set `SECRET_KEY` and your Neon `DATABASE_URL`:
 ```bash
 cp .env.example .env
 ```
 
-### 5. Initialize the SQLite database
+### 5. Initialize the PostgreSQL database
 ```bash
 python -m backend.init_db
 ```
-*(The app also initializes the SQLite schema automatically on startup if the database file does not yet exist.)*
+*(The app also creates `users`, `events`, and `user_settings` automatically on startup if they do not exist, using SSL via `sslmode=require`.)*
 
 ### 6. Run the application locally
 ```bash

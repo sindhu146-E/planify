@@ -6,7 +6,7 @@ from flask import Flask, jsonify, redirect, send_from_directory, session
 mimetypes.add_type("application/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
 from backend.config import Config
-from backend.database import init_app as init_db_app
+from backend.database import get_db, init_app as init_db_app
 from backend.routes import auth_bp, dashboard_bp, events_bp, profile_bp, settings_bp
 from backend.routes.security import verify_csrf_request
 
@@ -64,6 +64,18 @@ def create_app(test_config: dict | None = None) -> Flask:
         return response
 
     frontend_dir = Path(app.config["FRONTEND_DIR"])
+
+    @app.get("/api/health")
+    def health_check():
+        """Verify application and PostgreSQL database connectivity."""
+        try:
+            db = get_db()
+            with db.cursor() as cur:
+                cur.execute("SELECT 1 AS ok;")
+                row = cur.fetchone()
+            return jsonify({"status": "ok", "database": "connected", "check": row["ok"]}), 200
+        except Exception:
+            return jsonify({"status": "error", "database": "unavailable"}), 503
 
     @app.get("/")
     def index():

@@ -1,6 +1,6 @@
+import calendar
 import re
-import sqlite3
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Any
 
 VALID_CATEGORIES = ("Personal", "Education", "Work", "Birthday", "Other")
@@ -10,6 +10,28 @@ VALID_TIME_FORMATS = ("12h", "24h")
 VALID_WEEK_STARTS = ("sunday", "monday")
 VALID_REMINDER_LEADS = (0, 5, 10, 15, 30)
 EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+
+
+def _serialize_date(value: Any) -> str:
+    if isinstance(value, (date, datetime)):
+        return value.strftime("%Y-%m-%d")
+    return str(value)[:10] if value is not None else ""
+
+
+def _serialize_time(value: Any) -> str:
+    if isinstance(value, time):
+        return value.strftime("%H:%M")
+    if isinstance(value, datetime):
+        return value.strftime("%H:%M")
+    return str(value)[:5] if value is not None else ""
+
+
+def _serialize_timestamp(value: Any) -> str:
+    if isinstance(value, datetime):
+        if value.tzinfo is not None:
+            return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return value.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return str(value) if value is not None else ""
 
 
 def validate_name(name: Any) -> tuple[str, str | None]:
@@ -122,105 +144,164 @@ def validate_event_payload(data: dict[str, Any], partial: bool = False) -> tuple
 
 
 class UserModel:
-    """Database access methods for users."""
+    """PostgreSQL database access methods for users."""
 
     @staticmethod
-    def create(db: sqlite3.Connection, name: str, email: str, password_hash: str) -> dict[str, Any]:
-        cursor = db.execute(
-            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-            (name, email, password_hash),
-        )
+    def _serialize(row: dict[str, Any] | None) -> dict[str, Any] | None:
+        if not row:
+            return None
+        return {
+            "id": row["id"],
+            "name": row["name"],
+            "email": row["email"],
+            "created_at": _serialize_timestamp(row["created_at"]),
+        }
+
+    @staticmethod
+    def create(db, name: str, email: str, password_hash: str) -> dict[str, Any]:
+        with db.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO users (name, email, password_hash)
+                VALUES (%s, %s, %s)
+                RETURNING id, name, email, created_at
+                """,
+                (name, email, password_hash),
+            )
+            row = cur.fetchone()
         db.commit()
-        return UserModel.find_by_id(db, cursor.lastrowid)
+        return UserModel._serialize(row)
 
     @staticmethod
-    def find_by_email(db: sqlite3.Connection, email: str) -> sqlite3.Row | None:
-        return db.execute(
-            "SELECT id, name, email, password_hash, created_at FROM users WHERE email = ?",
-            (email.strip().lower(),),
-        ).fetchone()
+    def find_by_email(db, email: str) -> dict[str, Any] | None:
+        with db.cursor() as cur:
+            cur.execute(
+                "SELECT id, name, email, password_hash, created_at FROM users WHERE email = %s",
+                (email.strip().lower(),),
+            )
+            row = cur.fetchone()
+        if not row:
+            return None
+        return {
+            "id": row["id"],
+            "name": row["name"],
+            "email": row["email"],
+            "password_hash": row["password_hash"],
+            "created_at": _serialize_timestamp(row["created_at"]),
+        }
 
     @staticmethod
-    def find_by_id(db: sqlite3.Connection, user_id: int) -> dict[str, Any] | None:
-        row = db.execute(
-            "SELECT id, name, email, created_at FROM users WHERE id = ?",
-            (user_id,),
-        ).fetchone()
-        return dict(row) if row else None
+    def find_by_id(db, user_id: int) -> dict[str, Any] | None:
+        with db.cursor() as cur:
+            cur.execute(
+                "SELECT id, name, email, created_at FROM users WHERE id = %s",
+                (user_id,),
+            )
+            row = cur.fetchone()
+        return UserModel._serialize(row)
 
     @staticmethod
-    def find_auth_by_id(db: sqlite3.Connection, user_id: int) -> sqlite3.Row | None:
-        return db.execute(
-            "SELECT id, name, email, password_hash, created_at FROM users WHERE id = ?",
-            (user_id,),
-        ).fetchone()
+    def find_auth_by_id(db, user_id: int) -> dict[str, Any] | None:
+        with db.cursor() as cur:
+            cur.execute(
+                "SELECT id, name, email, password_hash, created_at FROM users WHERE id = %s",
+                (user_id,),
+            )
+            row = cur.fetchone()
+        if not row:
+            return None
+        return {
+            "id": row["id"],
+            "name": row["name"],
+            "email": row["email"],
+            "password_hash": row["password_hash"],
+            "created_at": _serialize_timestamp(row["created_at"]),
+        }
 
     @staticmethod
-    def update_name(db: sqlite3.Connection, user_id: int, name: str) -> dict[str, Any] | None:
-        db.execute("UPDATE users SET name = ? WHERE id = ?", (name, user_id))
+    def update_name(db, user_id: int, name: str) -> dict[str, Any] | None:
+        with db.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE users SET name = %s
+                WHERE id = %s
+                RETURNING id, name, email, created_at
+                """,
+                (name, user_id),
+            )
+            row = cur.fetchone()
         db.commit()
-        return UserModel.find_by_id(db, user_id)
+        return UserModel._serialize(row)
 
     @staticmethod
-    def update_password(db: sqlite3.Connection, user_id: int, password_hash: str) -> None:
-        db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (password_hash, user_id))
+    def update_password(db, user_id: int, password_hash: str) -> None:
+        with db.cursor() as cur:
+            cur.execute(
+                "UPDATE users SET password_hash = %s WHERE id = %s",
+                (password_hash, user_id),
+            )
         db.commit()
 
 
 class EventModel:
-    """Database access methods for events with strict user ownership checks."""
+    """PostgreSQL database access methods for events with strict user ownership checks."""
 
     @staticmethod
-    def _serialize(row: sqlite3.Row) -> dict[str, Any]:
+    def _serialize(row: dict[str, Any]) -> dict[str, Any]:
         return {
             "id": row["id"],
             "user_id": row["user_id"],
             "title": row["title"],
             "description": row["description"],
             "category": row["category"],
-            "event_date": row["event_date"],
-            "event_time": row["event_time"],
+            "event_date": _serialize_date(row["event_date"]),
+            "event_time": _serialize_time(row["event_time"]),
             "location": row["location"],
             "status": row["status"],
-            "created_at": row["created_at"],
+            "created_at": _serialize_timestamp(row["created_at"]),
         }
 
     @staticmethod
-    def create(db: sqlite3.Connection, user_id: int, data: dict[str, Any]) -> dict[str, Any]:
-        cursor = db.execute(
-            """
-            INSERT INTO events (user_id, title, description, category, event_date, event_time, location, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                user_id,
-                data["title"],
-                data.get("description", ""),
-                data["category"],
-                data["event_date"],
-                data["event_time"],
-                data.get("location", ""),
-                data.get("status", "upcoming"),
-            ),
-        )
+    def create(db, user_id: int, data: dict[str, Any]) -> dict[str, Any]:
+        with db.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO events (user_id, title, description, category, event_date, event_time, location, status)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING id, user_id, title, description, category, event_date, event_time, location, status, created_at
+                """,
+                (
+                    user_id,
+                    data["title"],
+                    data.get("description", ""),
+                    data["category"],
+                    data["event_date"],
+                    data["event_time"],
+                    data.get("location", ""),
+                    data.get("status", "upcoming"),
+                ),
+            )
+            row = cur.fetchone()
         db.commit()
-        return EventModel.get_by_id(db, cursor.lastrowid, user_id)
+        return EventModel._serialize(row)
 
     @staticmethod
-    def get_by_id(db: sqlite3.Connection, event_id: int, user_id: int) -> dict[str, Any] | None:
-        row = db.execute(
-            """
-            SELECT id, user_id, title, description, category, event_date, event_time, location, status, created_at
-            FROM events
-            WHERE id = ? AND user_id = ?
-            """,
-            (event_id, user_id),
-        ).fetchone()
+    def get_by_id(db, event_id: int, user_id: int) -> dict[str, Any] | None:
+        with db.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, user_id, title, description, category, event_date, event_time, location, status, created_at
+                FROM events
+                WHERE id = %s AND user_id = %s
+                """,
+                (event_id, user_id),
+            )
+            row = cur.fetchone()
         return EventModel._serialize(row) if row else None
 
     @staticmethod
     def list_for_user(
-        db: sqlite3.Connection,
+        db,
         user_id: int,
         search: str | None = None,
         category: str | None = None,
@@ -232,29 +313,34 @@ class EventModel:
         query = """
             SELECT id, user_id, title, description, category, event_date, event_time, location, status, created_at
             FROM events
-            WHERE user_id = ?
+            WHERE user_id = %s
         """
         params: list[Any] = [user_id]
 
         if search:
             term = f"%{search.strip()}%"
-            query += " AND (title LIKE ? OR description LIKE ? OR location LIKE ?)"
+            query += " AND (title ILIKE %s OR description ILIKE %s OR location ILIKE %s)"
             params.extend([term, term, term])
 
         if category and category in VALID_CATEGORIES:
-            query += " AND category = ?"
+            query += " AND category = %s"
             params.append(category)
 
         if event_date and re.fullmatch(r"\d{4}-\d{2}-\d{2}", event_date.strip()):
-            query += " AND event_date = ?"
+            query += " AND event_date = %s"
             params.append(event_date.strip())
 
         if month and re.fullmatch(r"\d{4}-\d{2}", month.strip()):
-            query += " AND event_date LIKE ?"
-            params.append(f"{month.strip()}-%")
+            year_num, month_num = map(int, month.strip().split("-"))
+            if 1 <= month_num <= 12:
+                last_day = calendar.monthrange(year_num, month_num)[1]
+                start_date = f"{year_num:04d}-{month_num:02d}-01"
+                end_date = f"{year_num:04d}-{month_num:02d}-{last_day:02d}"
+                query += " AND event_date >= %s AND event_date <= %s"
+                params.extend([start_date, end_date])
 
         if status and status in VALID_STATUSES:
-            query += " AND status = ?"
+            query += " AND status = %s"
             params.append(status)
 
         if sort == "recent":
@@ -262,14 +348,15 @@ class EventModel:
         elif sort == "date_desc":
             query += " ORDER BY event_date DESC, event_time DESC"
         else:
-            # Default: chronological upcoming order
             query += " ORDER BY event_date ASC, event_time ASC"
 
-        rows = db.execute(query, params).fetchall()
+        with db.cursor() as cur:
+            cur.execute(query, params)
+            rows = cur.fetchall()
         return [EventModel._serialize(r) for r in rows]
 
     @staticmethod
-    def update(db: sqlite3.Connection, event_id: int, user_id: int, data: dict[str, Any]) -> dict[str, Any] | None:
+    def update(db, event_id: int, user_id: int, data: dict[str, Any]) -> dict[str, Any] | None:
         existing = EventModel.get_by_id(db, event_id, user_id)
         if not existing:
             return None
@@ -279,17 +366,28 @@ class EventModel:
         if not updates:
             return existing
 
-        set_clause = ", ".join(f"{col} = ?" for col in updates.keys())
+        set_clause = ", ".join(f"{col} = %s" for col in updates.keys())
         values = list(updates.values()) + [event_id, user_id]
-        db.execute(f"UPDATE events SET {set_clause} WHERE id = ? AND user_id = ?", values)
+        with db.cursor() as cur:
+            cur.execute(
+                f"""
+                UPDATE events SET {set_clause}
+                WHERE id = %s AND user_id = %s
+                RETURNING id, user_id, title, description, category, event_date, event_time, location, status, created_at
+                """,
+                values,
+            )
+            row = cur.fetchone()
         db.commit()
-        return EventModel.get_by_id(db, event_id, user_id)
+        return EventModel._serialize(row) if row else None
 
     @staticmethod
-    def delete(db: sqlite3.Connection, event_id: int, user_id: int) -> bool:
-        cursor = db.execute("DELETE FROM events WHERE id = ? AND user_id = ?", (event_id, user_id))
+    def delete(db, event_id: int, user_id: int) -> bool:
+        with db.cursor() as cur:
+            cur.execute("DELETE FROM events WHERE id = %s AND user_id = %s", (event_id, user_id))
+            deleted_count = cur.rowcount
         db.commit()
-        return cursor.rowcount > 0
+        return deleted_count > 0
 
     @staticmethod
     def _format_countdown(event_dt: datetime, now_dt: datetime) -> dict[str, Any]:
@@ -332,7 +430,7 @@ class EventModel:
         }
 
     @staticmethod
-    def get_dashboard_summary(db: sqlite3.Connection, user_id: int, now_dt: datetime | None = None) -> dict[str, Any]:
+    def get_dashboard_summary(db, user_id: int, now_dt: datetime | None = None) -> dict[str, Any]:
         now = now_dt or datetime.now()
         today_str = now.strftime("%Y-%m-%d")
         now_time_str = now.strftime("%H:%M")
@@ -347,7 +445,6 @@ class EventModel:
             if e["status"] == "upcoming"
             and (e["event_date"] > today_str or (e["event_date"] == today_str and e["event_time"] >= now_time_str))
         ]
-        # Fallback: also track all uncompleted future-or-today events for counts
         upcoming_count = sum(
             1 for e in all_events if e["status"] == "upcoming" and e["event_date"] >= today_str
         )
@@ -355,7 +452,6 @@ class EventModel:
         todays_events = [e for e in all_events if e["event_date"] == today_str]
         recent_events = EventModel.list_for_user(db, user_id, sort="recent")[:6]
 
-        # Build reminders: today's upcoming events + upcoming events within next 7 days
         horizon_str = (now + timedelta(days=7)).strftime("%Y-%m-%d")
         reminders = []
         for ev in all_events:
@@ -366,7 +462,6 @@ class EventModel:
                 meta = EventModel._format_countdown(ev_dt, now)
                 reminders.append({**ev, **meta})
 
-        # Enrich upcoming_list with countdown labels for UI convenience
         enriched_upcoming = []
         for ev in upcoming_list[:8]:
             ev_dt = datetime.strptime(f"{ev['event_date']} {ev['event_time']}", "%Y-%m-%d %H:%M")
@@ -446,23 +541,23 @@ def validate_settings_payload(data: dict[str, Any]) -> tuple[dict[str, Any], dic
         if not isinstance(val, bool):
             errors["sound_enabled"] = "Sound setting must be true or false."
         else:
-            cleaned["sound_enabled"] = 1 if val else 0
+            cleaned["sound_enabled"] = val
 
     if "desktop_alerts_enabled" in data:
         val = data.get("desktop_alerts_enabled")
         if not isinstance(val, bool):
             errors["desktop_alerts_enabled"] = "Desktop alerts setting must be true or false."
         else:
-            cleaned["desktop_alerts_enabled"] = 1 if val else 0
+            cleaned["desktop_alerts_enabled"] = val
 
     return cleaned, errors
 
 
 class SettingsModel:
-    """Database access methods for per-user application settings."""
+    """PostgreSQL database access methods for per-user application settings."""
 
     @staticmethod
-    def _serialize(row: sqlite3.Row | None) -> dict[str, Any]:
+    def _serialize(row: dict[str, Any] | None) -> dict[str, Any]:
         if not row:
             return dict(DEFAULT_SETTINGS)
         return {
@@ -476,20 +571,22 @@ class SettingsModel:
         }
 
     @staticmethod
-    def get_for_user(db: sqlite3.Connection, user_id: int) -> dict[str, Any]:
-        row = db.execute(
-            """
-            SELECT theme, time_format, week_start, default_category,
-                   reminder_lead_minutes, sound_enabled, desktop_alerts_enabled
-            FROM user_settings
-            WHERE user_id = ?
-            """,
-            (user_id,),
-        ).fetchone()
+    def get_for_user(db, user_id: int) -> dict[str, Any]:
+        with db.cursor() as cur:
+            cur.execute(
+                """
+                SELECT theme, time_format, week_start, default_category,
+                       reminder_lead_minutes, sound_enabled, desktop_alerts_enabled
+                FROM user_settings
+                WHERE user_id = %s
+                """,
+                (user_id,),
+            )
+            row = cur.fetchone()
         return SettingsModel._serialize(row)
 
     @staticmethod
-    def upsert_for_user(db: sqlite3.Connection, user_id: int, updates: dict[str, Any]) -> dict[str, Any]:
+    def upsert_for_user(db, user_id: int, updates: dict[str, Any]) -> dict[str, Any]:
         current = SettingsModel.get_for_user(db, user_id)
         merged = {
             "theme": updates.get("theme", current["theme"]),
@@ -497,38 +594,40 @@ class SettingsModel:
             "week_start": updates.get("week_start", current["week_start"]),
             "default_category": updates.get("default_category", current["default_category"]),
             "reminder_lead_minutes": updates.get("reminder_lead_minutes", current["reminder_lead_minutes"]),
-            "sound_enabled": updates.get("sound_enabled", 1 if current["sound_enabled"] else 0),
-            "desktop_alerts_enabled": updates.get(
-                "desktop_alerts_enabled", 1 if current["desktop_alerts_enabled"] else 0
-            ),
+            "sound_enabled": updates.get("sound_enabled", current["sound_enabled"]),
+            "desktop_alerts_enabled": updates.get("desktop_alerts_enabled", current["desktop_alerts_enabled"]),
         }
-        db.execute(
-            """
-            INSERT INTO user_settings (
-                user_id, theme, time_format, week_start, default_category,
-                reminder_lead_minutes, sound_enabled, desktop_alerts_enabled, updated_at
+        with db.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO user_settings (
+                    user_id, theme, time_format, week_start, default_category,
+                    reminder_lead_minutes, sound_enabled, desktop_alerts_enabled, updated_at
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, NOW())
+                ON CONFLICT (user_id) DO UPDATE SET
+                    theme = EXCLUDED.theme,
+                    time_format = EXCLUDED.time_format,
+                    week_start = EXCLUDED.week_start,
+                    default_category = EXCLUDED.default_category,
+                    reminder_lead_minutes = EXCLUDED.reminder_lead_minutes,
+                    sound_enabled = EXCLUDED.sound_enabled,
+                    desktop_alerts_enabled = EXCLUDED.desktop_alerts_enabled,
+                    updated_at = NOW()
+                RETURNING theme, time_format, week_start, default_category,
+                          reminder_lead_minutes, sound_enabled, desktop_alerts_enabled
+                """,
+                (
+                    user_id,
+                    merged["theme"],
+                    merged["time_format"],
+                    merged["week_start"],
+                    merged["default_category"],
+                    merged["reminder_lead_minutes"],
+                    merged["sound_enabled"],
+                    merged["desktop_alerts_enabled"],
+                ),
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
-            ON CONFLICT(user_id) DO UPDATE SET
-                theme = excluded.theme,
-                time_format = excluded.time_format,
-                week_start = excluded.week_start,
-                default_category = excluded.default_category,
-                reminder_lead_minutes = excluded.reminder_lead_minutes,
-                sound_enabled = excluded.sound_enabled,
-                desktop_alerts_enabled = excluded.desktop_alerts_enabled,
-                updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
-            """,
-            (
-                user_id,
-                merged["theme"],
-                merged["time_format"],
-                merged["week_start"],
-                merged["default_category"],
-                merged["reminder_lead_minutes"],
-                merged["sound_enabled"],
-                merged["desktop_alerts_enabled"],
-            ),
-        )
+            row = cur.fetchone()
         db.commit()
-        return SettingsModel.get_for_user(db, user_id)
+        return SettingsModel._serialize(row)

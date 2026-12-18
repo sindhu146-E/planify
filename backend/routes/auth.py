@@ -1,4 +1,5 @@
 from flask import Blueprint, g, jsonify, request, session
+from psycopg import errors as pg_errors
 from werkzeug.security import check_password_hash, generate_password_hash
 from backend.database import get_db
 from backend.models import UserModel, validate_email, validate_name, validate_password
@@ -53,7 +54,19 @@ def register():
         )
 
     password_hash = generate_password_hash(password)
-    user = UserModel.create(db, name=name, email=email, password_hash=password_hash)
+    try:
+        user = UserModel.create(db, name=name, email=email, password_hash=password_hash)
+    except pg_errors.UniqueViolation:
+        db.rollback()
+        return (
+            jsonify(
+                {
+                    "error": "An account with this email already exists.",
+                    "errors": {"email": "This email is already registered."},
+                }
+            ),
+            409,
+        )
 
     session.clear()
     session.permanent = True
